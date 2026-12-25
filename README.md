@@ -39,7 +39,9 @@ A person who applied on their own shows as "Individual provider." Add new names 
 - `index.html`, `styles.css`, `app.js`: the page, the look, and how it works
 - `tracker-data.js`: snapshot of the 2026-27 Master Program Doc, used by Schools & Programs and the OEL portfolio view
 - `tools/update-tracker.mjs`: turns a Program Tracking CSV export into `tracker-data.js`
-- `images/`, `favicon.png`: logo and icon
+- `images/people/`: photos from the GRPS photo library, one for each path. To swap one, keep the same file name (about 1000 pixels wide)
+- `images/grps-logo.png`, `favicon.png`: logo and icon
+- `fonts/`: Figtree, the site's typeface, with its open license
 - `docs/archive/`: earlier audit notes
 
 ## Good to know

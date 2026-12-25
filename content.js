@@ -15,15 +15,15 @@ const OEL_CONTACTS = [
 
 /* ---------- The five ways in ---------- */
 const P = {
-  principal: { nav: 'I lead a school', sub: 'See my programs, check a budget, get one ready to start', title: 'For principals', lead: 'You decide which programs your building takes on. Here is what you need to do that.',
+  principal: { photo: ['boys', 'Three scholars with their arms around each other on the playground'], nav: 'I lead a school', sub: 'See my programs, check a budget, get one ready to start', title: 'For principals', lead: 'You decide which programs your building takes on. Here is what you need to do that.',
     tasks: ['school', 'review', 'afteryes', 'launch', 'budget', 'change'], more: [['Questions principals ask', '#/faq?who=principal']] },
-  staff: { nav: 'I run a program at my school', sub: 'Get started, send attendance, order supplies, get paid', title: 'For GRPS staff running a program', lead: 'What to do before the first session, every pay period, and at the end.',
+  staff: { photo: ['board', 'A scholar writing on a whiteboard'], nav: 'I run a program', sub: 'Get started, send attendance, order supplies, get paid', title: 'For GRPS staff running a program', lead: 'What to do before the first session, every pay period, and at the end.',
     tasks: ['first', 'signin', 'send', 'supplies', 'pay', 'cancel', 'observe', 'finish'], more: [['Questions staff ask', '#/faq?who=staff']] },
-  partner: { nav: 'I’m a community partner', sub: 'Check my programs, get cleared, send invoices', title: 'For community partners', lead: 'What you need before you start, what to send each month, and who to call.',
+  partner: { photo: ['eggs', 'Two scholars working on a hands-on science project'], nav: 'I am a community partner', sub: 'Check my programs, get cleared, send invoices', title: 'For community partners', lead: 'What you need before you start, what to send each month, and who to call.',
     tasks: ['myprograms', 'launch', 'clearance', 'package', 'cancel', 'change', 'observe'], more: [['Questions partners ask', '#/faq?who=partner']] },
-  secretary: { nav: 'I’m a building secretary', sub: 'Extended Day hours and vendor questions', title: 'For building secretaries', lead: 'You have one Extended Day task: enter hours for GRPS staff who are on your Extended Day longsheet.',
+  secretary: { photo: ['pencil', 'Two scholars with pencils and notebooks'], nav: 'I am a building secretary', sub: 'Extended Day hours and vendor questions', title: 'For building secretaries', lead: 'You have one Extended Day task: enter hours for GRPS staff who are on your Extended Day longsheet.',
     tasks: ['hours', 'longsheet', 'parents', 'school'], more: [['Questions secretaries ask', '#/faq?who=secretary']] },
-  manage: { nav: 'I work in OEL', sub: 'The whole district, and what is waiting on someone', title: 'District view', lead: 'Every program in the Master Program Doc snapshot, starting with what is waiting on someone.',
+  manage: { photo: ['library', 'Scholars reading together in the library'], nav: 'I work in OEL', sub: 'The whole district, and what is waiting on someone', title: 'District view', lead: 'Every program in the Master Program Doc snapshot, starting with what is waiting on someone.',
     tasks: ['portfolio', 'lookup', 'visits'], more: [['Browse every program', '#/programs?show=all']] },
   schools: { title: 'Find your school', lead: 'See every program proposed for a school, where it stands, and what comes next.' },
   programs: { title: 'Programs across the district', lead: 'See what each program does and which schools have it.' },

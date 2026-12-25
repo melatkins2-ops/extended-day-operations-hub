@@ -197,7 +197,7 @@ const TASKS = {
 const head = (title, lead, kicker) => `${kicker ? `<p class="kicker">${kicker}</p>` : ''}<h1 tabindex="-1">${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}`;
 function rolePage(key, open) {
   const p = P[key], first = p.tasks.includes(open) ? open : key === 'manage' ? 'portfolio' : '';
-  return head(p.title, p.lead) + `<div class="tasks">${p.tasks.map(t => { const [a, b, body] = TASKS[t]; return `<details class="task" id="task-${t}"${t === first ? ' open' : ''} ontoggle="openTask(this,'${key}','${t}')"><summary><span><b>${a}</b><small>${b}</small></span></summary><div class="task-body">${t === first ? body() : ''}</div></details>`; }).join('')}</div>${links([...p.more, ['Contact OEL', '#/contacts']])}`;
+  return `<img class="page-photo" src="images/people/${p.photo[0]}.jpg" alt="">` + head(p.title, p.lead) + `<div class="tasks">${p.tasks.map(t => { const [a, b, body] = TASKS[t]; return `<details class="task" id="task-${t}"${t === first ? ' open' : ''} ontoggle="openTask(this,'${key}','${t}')"><summary><span><b>${a}</b><small>${b}</small></span></summary><div class="task-body">${t === first ? body() : ''}</div></details>`; }).join('')}</div>${links([...p.more, ['Contact OEL', '#/contacts']])}`;
 }
 function openTask(el, key, t) {
   const body = el.querySelector('.task-body'); if (!el.open) return;
@@ -309,7 +309,7 @@ function printSheet() {
 /* ---------- Homepage ---------- */
 function renderHome() {
   if (!$('homeSearch')) $('homeFind').innerHTML = searchBox('homeSearch');
-  if (!$('edPaths').innerHTML) $('edPaths').innerHTML = ['principal', 'staff', 'partner', 'secretary', 'manage'].map(k => `<a href="#/${k}">${P[k].nav}<em>${P[k].sub}</em><i aria-hidden="true">→</i></a>`).join('');
+  if (!$('edPaths').innerHTML) $('edPaths').innerHTML = ['principal', 'staff', 'partner', 'secretary', 'manage'].map(k => `<a href="#/${k}"><img src="images/people/${P[k].photo[0]}.jpg" alt="${P[k].photo[1]}"><b>${P[k].nav}</b><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>`).join('');
   const rows = trackerRows(), st = rows.map(r => programStatus(r)[0]), c = k => st.filter(x => k.includes(x)).length;
   const active = rows.filter(r => !NO.includes(programStatus(r)[0])), schools = new Set(active.flatMap(schoolsForRow)).size;
   $('edNumbers').innerHTML = `<p>Extended Day on ${fmtDate(window.EXTENDED_DAY_TRACKER_DATE)}</p><div><b>${c(['approved'])}</b>programs moving forward</div><div><b>${c(OPEN)}</b>still need something</div><div><b>${schools}</b>schools taking part</div><a href="#/programs">See the programs ${arrow}</a>`;

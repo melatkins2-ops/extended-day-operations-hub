@@ -10,7 +10,7 @@
 // Budgets are reduced to the same ranges the district uses for review tiers.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-export const BOE_THRESHOLD = 31321;
+export const BOE_THRESHOLD = 32306; // budgets at this amount or more go to the Board (FY 2026-27)
 
 export function parseCsv(text) {
   const rows = []; let row = [], field = '', q = false;
@@ -36,8 +36,8 @@ export function budgetRange(n) {
   if (n == null || n <= 0) return '';
   if (n < 2500) return 'Under $2,500';
   if (n < 10000) return '$2,500–$9,999';
-  if (n <= BOE_THRESHOLD) return `$10,000–$${BOE_THRESHOLD.toLocaleString('en-US')}`;
-  return `Above $${BOE_THRESHOLD.toLocaleString('en-US')} (Board approval)`;
+  if (n < BOE_THRESHOLD) return `$10,000–$${(BOE_THRESHOLD - 1).toLocaleString('en-US')}`;
+  return `$${BOE_THRESHOLD.toLocaleString('en-US')} or more (Board approval)`;
 }
 export function providerName(label) {
   const s = String(label || '').trim();

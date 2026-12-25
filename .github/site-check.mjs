@@ -1,4 +1,4 @@
-// Site check: opens the site in a real browser at desktop and phone widths and
+// Site check: opens the site in a real browser at desktop, phone, and small-phone widths and
 // clicks through it the way a person would. It fails on JavaScript errors, missing
 // local files, sideways scrolling, a page that renders empty, a broken in-site link,
 // or a tracker row that does not map to any school.
@@ -7,7 +7,7 @@ import { readdirSync } from 'node:fs';
 
 const BASE = process.env.SITE_URL || 'http://localhost:8000/';
 const pages = readdirSync('.').filter(f => f.endsWith('.html') && !/[()]/.test(f)).sort();
-const widths = [1366, 390];
+const widths = [1366, 390, 320];
 const problems = [];
 const note = (where, msg) => problems.push(`${where}: ${msg}`);
 

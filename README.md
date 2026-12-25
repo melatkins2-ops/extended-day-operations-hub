@@ -58,7 +58,7 @@ Edit the files on a branch and open a pull request. GitHub Pages publishes `main
 
 ## Automated site check
 
-Every pull request and every push to `main` runs **Site check** (`.github/workflows/site-check.yml`). At desktop (1366px) and phone (390px) widths it opens every page, school, step, task, and guidance situation, uses the search, filters, checklists, budget check, email writer, and supply date tool, and fails if it finds:
+Every pull request and every push to `main` runs **Site check** (`.github/workflows/site-check.yml`). At desktop (1366px), phone (390px), and small phone (320px) widths it opens every page, school, step, task, and guidance situation, uses the search, filters, checklists, budget check, email writer, and supply date tool, and fails if it finds:
 
 - a JavaScript error, missing file, broken text, blank page, or sideways scrolling
 - an in-site link or search result that goes nowhere

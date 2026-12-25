@@ -42,8 +42,11 @@ export function budgetRange(n) {
 export function providerName(label) {
   const s = String(label || '').trim();
   if (/^grps run$/i.test(s)) return 'District-run';
-  const tidy = { 'Boys&GirlsClub': 'Boys & Girls Clubs of Grand Rapids', 'YES,Inc, Youth Empowerment Serivces, Inc': 'Youth Empowerment Services (YES), Inc.', 'THE PLAYGROUNDgr': 'The PLAYGROUNDgr' };
+  const tidy = { 'Boys&GirlsClub': 'Boys & Girls Clubs of Grand Rapids', 'YES,Inc, Youth Empowerment Serivces, Inc': 'Youth Empowerment Services (YES), Inc.', 'THE PLAYGROUNDgr': 'The PLAYGROUNDgr', 'Other Way Ministries': 'The Other Way Ministries' };
+  /* A person who applied on their own is not an organization, so their name is not published. */
+  const people = ['Molly Ali', 'Derrick P Martin'];
   const name = s.replace(/\s*\(vendor\)\s*$/i, '').replace(/\s+vendor\s+(cont|new)\s*$/i, '').trim();
+  if (people.includes(name)) return 'Individual provider';
   return tidy[name] || name;
 }
 

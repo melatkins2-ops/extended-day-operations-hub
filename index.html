@@ -1,34 +1,19 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GRPS Extended Day Operations Hub</title><meta name="description" content="One place for GRPS principals, community partners, and district staff to see what Extended Day requires, where each school's programs stand, and what comes next."><meta name="theme-color" content="#12385b"><link rel="stylesheet" href="styles.css"><link rel="icon" type="image/png" href="favicon.png"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GRPS Extended Day Hub</title><meta name="description" content="One place for GRPS principals, community partners, and district staff to see what Extended Day requires, where each school's programs stand, and what comes next."><meta name="theme-color" content="#ffffff"><link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="styles.css"><link rel="icon" type="image/png" href="favicon.png"></head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="brand"><a href="#/" class="brand-link"><img src="images/grps-logo.png" alt="GRPS home"></a><div><b>Extended Day</b><span>Operations Hub • 2026–27</span></div></div><nav aria-label="Main"><a data-nav="home" href="#/">Home</a><a data-nav="schools" href="#/schools">Schools<span class="nav-long"> &amp; Programs</span></a><a data-nav="guidance" href="#/guidance"><span class="nav-long">Program </span>Guidance</a><a data-nav="faq" href="#/faq">FAQs</a></nav></header>
-<main id="main"><section id="home" class="page active home-ed">
-<section class="ed-hero">
-  <div class="ed-copy">
-    <p class="ed-kicker">Grand Rapids Public Schools · Extended Day 2026–27</p>
-    <h1>Every scholar deserves more than the school day.</h1>
-    <p class="ed-lead">Schools know their scholars. Partners bring expertise. GRPS brings the resources and the guardrails. This is where all three meet.</p>
-  </div>
-  <figure class="ed-photo"><img src="images/photo-friends-girls.jpg" alt="Three GRPS scholars smiling together outside their school"><figcaption>GRPS scholars, Grand Rapids</figcaption></figure>
-</section>
-<section class="ed-start" aria-labelledby="edStart">
-  <h2 id="edStart">Start here</h2>
-  <a href="#/principal"><span>01</span>I lead a school<em>Build the right program for my scholars</em><i>→</i></a>
-  <a href="#/partner"><span>02</span>I'm a community partner<em>Checklist, contacts, invoices</em><i>→</i></a>
-  <a href="#/manage"><span>03</span>I work in OEL<em>The whole district portfolio</em><i>→</i></a>
-  <form class="ed-find" onsubmit="event.preventDefault();var v=document.getElementById('homeSchool').value;go(v?'#/schools/'+v:'#/schools')"><label for="homeSchool"><span>04</span>Find my school</label><select id="homeSchool"><option value="">Choose a school…</option></select><button>Go →</button></form>
-</section>
-<section class="ed-numbers" id="edNumbers" aria-label="This year so far"></section>
-<section class="ed-journey" aria-labelledby="edJourney">
-  <h2 id="edJourney">The journey, in eleven steps</h2>
+<header><div class="bar"><a href="#/" class="brand"><img src="images/grps-logo.png" alt="GRPS home"><span><b>Extended Day</b><small>2026–27</small></span></a><nav aria-label="Main"><a data-nav="home" href="#/">Home</a><a data-nav="schools" href="#/schools">Schools</a><a data-nav="programs" href="#/programs">Programs</a><a data-nav="guidance" href="#/guidance">Guidance</a><a data-nav="resources" href="#/resources">Forms</a><a data-nav="faq" href="#/faq">FAQs</a></nav><a class="head-search" data-nav="search" href="#/search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Search</span></a></div></header>
+<main id="main"><section id="home" class="page active">
+<section class="hero wrap"><h1>Every scholar deserves more than the school day.</h1><div id="homeFind"></div></section>
+<section class="ed-start" aria-label="Who are you?"><div id="edPaths"></div></section>
+<section class="ed-numbers" aria-label="This year so far"><div class="wrap" id="edNumbers"></div></section>
+<section class="ed-journey wrap" aria-labelledby="edJourney">
+  <h2 id="edJourney">From idea to next year’s decision</h2>
   <ol>
     <li><b>Build it</b><a href="#/step/plan">Plan</a><a href="#/step/submit">Submit</a><a href="#/step/review">Review</a></li>
-    <li><b>Get ready</b><a href="#/step/approve">Approve</a><a href="#/step/clear">Clear to launch</a></li>
-    <li><b>Run &amp; improve</b><a href="#/step/operate">Operate</a><a href="#/step/monitor">Monitor</a><a href="#/step/adjust">Adjust</a></li>
-    <li><b>Learn &amp; decide</b><a href="#/step/evaluate">Evaluate</a><a href="#/step/close">Close</a><a href="#/step/decide">Decide</a></li>
+    <li><b>Get ready</b><a href="#/step/approve">Approve</a><a href="#/step/clear">Clear to start</a></li>
+    <li><b>Run and improve</b><a href="#/step/operate">Operate</a><a href="#/step/monitor">Monitor</a><a href="#/step/adjust">Adjust</a></li>
+    <li><b>Learn and decide</b><a href="#/step/evaluate">Evaluate</a><a href="#/step/close">Close</a><a href="#/step/decide">Decide</a></li>
   </ol>
-  <p class="ed-more"><a href="#/change">Something changed</a> · <a href="#/guidance">Program guidance</a> · <a href="#/resources">Forms &amp; tools</a> · <a href="#/faq">FAQs</a></p>
 </section>
-
 </section>
-<section id="panel" class="page"><a class="back" href="#/">← Extended Day Home</a><div id="content"></div></section></main>
-<footer><b>GRPS Extended Day</b><span>Principal ownership • Partner expertise • District guardrails • Scholar need</span></footer><script src="tracker-data.js"></script><script src="app.js"></script></body></html>
+<section id="panel" class="page wrap"><a class="back" href="#/">← Home</a><div id="content"></div></section></main>
+<footer><div class="wrap"><p><b>GRPS Office of Extended Learning</b><br>1331 Franklin, 4C building · <a href="tel:+16168192165">616-819-2165</a></p><p><a href="#/contacts">Who to contact</a><a href="#/journey">All eleven steps</a></p></div></footer><script src="tracker-data.js"></script><script src="content.js"></script><script src="app.js"></script></body></html>

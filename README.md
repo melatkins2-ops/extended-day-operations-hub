@@ -47,8 +47,7 @@ A person who applied on their own shows as "Individual provider." Add new names 
 ## Good to know
 
 - The Master Program Doc is the official, most current record.
-- Board of Education threshold: **$31,321** (OEL Vendor FAQ, Nov 19, 2026). Programs above it need Finance Committee review and Board approval.
-- OEL's *Program Process* SOP says $31,000 for Board review; the Vendor FAQ says $31,321. The site uses $31,321. Change `BOARD_LIMIT` in `content.js` and the matching text if OEL confirms otherwise.
+- Board of Education approval: budgets of **$32,306 or more** (FY 2026-27, confirmed by Mel Atkins). Some OEL documents still show older amounts ($31,321 or $31,000). The state updates it each fall: change `BOARD_LIMIT` in `content.js` and `BOE_THRESHOLD` in `tools/update-tracker.mjs`.
 - Attendance from GRPS staff is every two weeks (Staff Submission Requirements, Nov 19). The October letters said weekly.
 - Never link to a Drive file that holds staff names, exact budgets, or scholar information.
 - Partner guidance and OEL contacts come from the OEL Vendor FAQ and the Vendor Staffing & Documentation Guide (Nov 2026).

@@ -62,7 +62,6 @@ function fmtDate(v) {
   else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))) d = new Date(+(m[3].length === 2 ? '20' + m[3] : m[3]), +m[1] - 1, +m[2]);
   return d && !isNaN(d) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : s;
 }
-const MONEY = '$' + BOARD_LIMIT.toLocaleString('en-US');
 function snapshotAge() { const m = String(window.EXTENDED_DAY_TRACKER_DATE || '').split('-').map(Number); return m.length === 3 ? Math.floor((Date.now() - new Date(m[0], m[1] - 1, m[2])) / 864e5) : 0; }
 function snapshotNote() {
   const old = snapshotAge() > 30;
@@ -122,8 +121,8 @@ function reviewTool() { return `<label>Program budget<span class="money"><i>$</i
 function reviewAmt() {
   const n = parseFloat($('amt').value.replace(/[^0-9.]/g, '')), out = $('amtOut'); if (!(n > 0)) { out.innerHTML = ''; return; }
   const a = n < 18000 ? ['OEL and department review', 'Budgets under $18,000 need no further financial review after the initial approvals.']
-    : n <= BOARD_LIMIT ? ['Two more reviews', `Budgets from $18,000 to ${MONEY} are also reviewed by the Executive Director of Community & Student Affairs and the Deputy Superintendent.`]
-      : ['Board of Education approval', `Budgets over ${MONEY} go to the Deputy Superintendent, the Finance Committee (usually the last Monday of the month), and then the Board (usually the first Monday). The MOU is signed after the Board approves.`];
+    : n < BOARD_LIMIT ? ['Two more reviews', `Budgets of $18,000 or more, but under ${BOARD}, are also reviewed by the Executive Director of Community & Student Affairs and the Deputy Superintendent.`]
+      : ['Board of Education approval', `Budgets of ${BOARD} or more go to the Deputy Superintendent, the Finance Committee (usually the last Monday of the month), and then the Board (usually the first Monday). The MOU is signed after the Board approves.`];
   out.innerHTML = `<b>${a[0]}</b><p>${a[1]}</p>`;
 }
 
@@ -241,7 +240,7 @@ function portfolio() {
   const by = GRPS_SCHOOLS.map(s => { const p = programsFor(s).map(r => programStatus(r)[0]); return { s, open: p.filter(x => OPEN.includes(x)).length, ok: p.filter(x => x === 'approved').length, no: p.filter(x => NO.includes(x)).length, n: p.length }; }).filter(x => x.n).sort((a, b) => b.open - a.open || b.n - a.n);
   return `<p class="figures"><span><b>${rows.length}</b> proposed</span><span><b>${c(['approved'])}</b> moving forward</span><span><b>${c(OPEN)}</b> need something</span><span><b>${c(NO)}</b> not going forward</span></p>
   ${q('need a revision', 'OEL asked for changes to the proposal or budget', 'revise')}${q('waiting on a principal', 'No yes or no recorded yet', 'pending')}${q('missing a final status', 'The principal said yes, but the Status column is blank or pending', 'review')}
-  <p>${big} active proposal${big === 1 ? ' is' : 's are'} over ${MONEY} and need${big === 1 ? 's' : ''} Board approval.</p>
+  <p>${big} active proposal${big === 1 ? ' is' : 's are'} ${BOARD} or more and need${big === 1 ? 's' : ''} Board approval.</p>
   <details class="more"><summary>All ${by.length} schools</summary><table><thead><tr><th scope="col">School</th><th scope="col">Moving</th><th scope="col">Open</th><th scope="col">No</th></tr></thead><tbody>${by.map(x => `<tr><td><a href="#/schools/${slug(x.s)}">${esc_(x.s)}</a></td><td>${x.ok}</td><td>${x.open || ''}</td><td>${x.no || ''}</td></tr>`).join('')}</tbody></table></details>${snapshotNote()}`;
 }
 

@@ -101,9 +101,11 @@ for (const width of widths) {
             if (!(await d.locator('.task-body').evaluate(e => e.innerHTML.trim().length))) note(where('#/' + path), `task "${(await s.textContent()).trim().slice(0, 40)}" opened empty`);
           }
         }
+        // An out-of-date Board amount must not creep back in.
+        if (await tab.evaluate(() => /31,32[01]|30,321/.test(JSON.stringify([P, GUIDANCE, STAGES, CHECKLISTS, FAQS, window.EXTENDED_DAY_TRACKER])))) note(where(), 'an old Board approval amount is still on the site');
         // Tools give the right answer.
         await open('#/principal/review');
-        for (const [amt, want] of [['17,999', 'OEL and department'], ['18000', 'Two more'], ['31321', 'Two more'], ['31,322', 'Board']]) { await tab.fill('#amt', amt); if (!(await tab.locator('#amtOut').textContent()).includes(want)) note(where(), `budget check is wrong for ${amt}`); }
+        for (const [amt, want] of [['17,999', 'OEL and department'], ['18000', 'Two more'], ['32,305', 'Two more'], ['32306', 'Board']]) { await tab.fill('#amt', amt); if (!(await tab.locator('#amtOut').textContent()).includes(want)) note(where(), `budget check is wrong for ${amt}`); }
         await open('#/staff/send'); await tab.fill('#em-send .em-p', 'Chess Club'); await tab.fill('#em-send .em-b', 'Union');
         if (!(await tab.inputValue('#em-send .em-s')).includes('Chess Club')) note(where(), 'email subject did not fill in');
         await tab.fill('#em-send .em-m', 'my own words'); await tab.fill('#em-send .em-p', 'Photo Club');

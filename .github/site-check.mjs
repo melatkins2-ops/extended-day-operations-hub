@@ -32,13 +32,14 @@ for (const width of widths) {
       await sideways('');
 
       if (page === 'index.html') {
-        // Every view the site can show, including each school and journey step.
+        // Every view the site can show, including each school, journey step, and task.
         const routes = await tab.evaluate(() => [
           ...Object.keys(P).map(k => '#/' + k),
+          ...Object.entries(P).flatMap(([k, p]) => (p.tasks || []).map(t => `#/${k}/${t}`)),
           ...GRPS_SCHOOLS.map(s => '#/schools/' + slug(s)),
           ...STAGE_ORDER.map(s => '#/step/' + s),
           ...Object.keys(GUIDANCE).map(g => '#/guidance/' + g),
-          '#/faq?who=principal', '#/faq?topic=invoice', '#/journey', '#/start', '#/'
+          '#/faq?who=principal', '#/faq?topic=invoice', '#/search?q=supplies', '#/print/signin', '#/journey', '#/start', '#/'
         ]);
         const linked = new Set();
         for (const r of routes) {
@@ -46,23 +47,21 @@ for (const width of widths) {
           await tab.waitForTimeout(30);
           const info = await tab.evaluate(() => {
             const active = document.querySelector('.page.active');
-            return {
-              id: active && active.id,
-              h1: (active && active.querySelector('h1') || {}).textContent || '',
-              links: [...document.querySelectorAll('a[href^="#/"]')].map(a => a.getAttribute('href'))
-            };
+            return { id: active && active.id, h1: (active && active.querySelector('h1') || {}).textContent || '', bad: /undefined|\[object|NaN/.test(active ? active.innerText : ''),
+              links: [...document.querySelectorAll('a[href^="#/"]')].map(a => a.getAttribute('href')) };
           });
           const isHome = ['#/', '#/journey', '#/start'].includes(r);
           if (!isHome && (info.id !== 'panel' || !info.h1.trim())) note(where(r), 'view did not open or has no heading');
           if (isHome && info.id !== 'home') note(where(r), 'did not return to Home');
+          if (info.bad) note(where(r), 'shows broken text (undefined or NaN)');
           info.links.forEach(l => linked.add(l));
-          if (width === 390 || r.startsWith('#/schools/aberdeen') || r === '#/manage') await sideways(r);
+          await sideways(r);
         }
         // Every in-site link must lead to a real view, not a blank page.
         for (const l of linked) {
           const ok = await tab.evaluate(h => {
             const [path] = h.replace(/^#\/?/, '').split('?'); const [k, a] = path.split('/');
-            if (!k || k === 'journey' || k === 'start') return true;
+            if (!k || ['journey', 'start', 'print'].includes(k)) return true;
             if (k === 'step') return !!STAGES[a];
             if (!P[k]) return false;
             if (k === 'schools' && a) return !!schoolBySlug(a);
@@ -72,28 +71,29 @@ for (const width of widths) {
           }, l);
           if (!ok) note(where(), `link goes nowhere: ${l}`);
         }
-        // Choosing a school from the list opens that school and changes the address.
-        await tab.evaluate(() => { location.hash = '#/schools'; });
-        await tab.selectOption('#schoolSelect', 'aberdeen-academy');
-        await tab.waitForTimeout(50);
-        if (!(await tab.url()).endsWith('#/schools/aberdeen-academy')) note(where(), 'choosing a school did not update the address');
-        const progs = await tab.locator('.prog').count();
-        if (!progs) note(where(), 'Aberdeen Academy shows no programs');
-        // Browser Back returns to the previous view.
-        await tab.goBack(); await tab.waitForTimeout(50);
-        if (!(await tab.url()).endsWith('#/schools')) note(where(), 'browser Back did not return to Schools & Programs');
-        // Program Guidance and FAQ controls respond.
-        await tab.evaluate(() => { location.hash = '#/guidance'; });
-        await tab.selectOption('#q', 'launch'); await tab.waitForTimeout(50);
-        if (!/clearance/i.test(await tab.locator('#result').textContent())) note(where(), 'Program Guidance did not show a result');
-        await tab.evaluate(() => { location.hash = '#/faq'; });
-        await tab.fill('#faqSearch', 'invoice');
-        const faqs = await tab.locator('#faqList details').count();
+        const open = async h => { await tab.evaluate(x => { location.hash = x; }, h); await tab.waitForTimeout(60); };
+        // Every search result that points at an FAQ or program must find it.
+        const empty = await tab.evaluate(async () => { const bad = []; for (const x of searchIndex().filter(x => /^#\/(faq|programs)\?/.test(x.h))) { location.hash = x.h; await new Promise(r => setTimeout(r, 15)); if (!document.querySelector('#faqList details, #pl article')) bad.push(x.t); } return bad; });
+        empty.forEach(t => note(where(), `search result opens an empty page: ${t}`));
+        // Homepage search finds a school and Enter opens it.
+        await open('#/'); await tab.fill('#homeSearch', 'Coit'); await tab.press('#homeSearch', 'Enter'); await tab.waitForTimeout(60);
+        if (!tab.url().includes('#/schools/coit')) note(where(), 'homepage search did not open the school');
+        // Choosing a school opens it and changes the address; Back returns.
+        await open('#/schools'); await tab.selectOption('#schoolSelect', 'aberdeen-academy'); await tab.waitForTimeout(60);
+        if (!tab.url().endsWith('#/schools/aberdeen-academy')) note(where(), 'choosing a school did not update the address');
+        if (!(await tab.locator('.prog').count())) note(where(), 'Aberdeen Academy shows no programs');
+        await tab.goBack(); await tab.waitForTimeout(60);
+        if (!tab.url().endsWith('#/schools')) note(where(), 'browser Back did not return to Schools');
+        await open('#/schools/southwest-elementary-academia-bilingue');
+        if (!(await tab.locator('#content h1').textContent()).includes('SWCC')) note(where(), 'the old Southwest Elementary link stopped working');
+        // Filters respond.
+        await open('#/programs'); const all = await tab.locator('#pl article').count(); await tab.selectOption('#pt', 'st'); const some = await tab.locator('#pl article').count();
+        if (!some || some >= all) note(where(), 'program filter did not narrow the list');
+        await open('#/faq'); await tab.fill('#faqSearch', 'invoice'); const faqs = await tab.locator('#faqList details').count();
         if (!faqs || faqs === (await tab.evaluate(() => FAQS.length))) note(where(), 'FAQ search did not filter');
-        // Pathway pages are tools: every task opens and builds something.
-        for (const path of ['principal', 'partner', 'manage']) {
-          await tab.evaluate(h => { location.hash = h; }, '#/' + path);
-          await tab.waitForTimeout(50);
+        // Tapping each task opens something useful.
+        for (const path of ['principal', 'staff', 'partner', 'secretary', 'manage']) {
+          await open('#/' + path);
           for (const s of await tab.locator('.task > summary').all()) {
             const d = s.locator('xpath=..');
             if (!(await d.evaluate(e => e.open))) await s.click();
@@ -101,22 +101,38 @@ for (const width of widths) {
             if (!(await d.locator('.task-body').evaluate(e => e.innerHTML.trim().length))) note(where('#/' + path), `task "${(await s.textContent()).trim().slice(0, 40)}" opened empty`);
           }
         }
-        await tab.evaluate(() => { location.hash = '#/partner/myprograms'; }); await tab.waitForTimeout(50);
-        await tab.locator('#task-myprograms select').selectOption({ index: 1 }); await tab.waitForTimeout(50);
-        if (!(await tab.locator('#task-myprograms .lookup-result .prog').count())) note(where(), 'partner lookup showed no programs');
-        await tab.evaluate(() => { location.hash = '#/principal/launch'; }); await tab.waitForTimeout(50);
-        for (const box of await tab.locator('#task-launch input[type=checkbox]').all()) if (!(await box.isChecked())) await box.check();
-        if (!(await tab.locator('#task-launch .ck-result.ok').count())) note(where(), 'launch checklist did not show Ready when every item was checked');
-        await tab.locator('#task-launch .ck-reset').click();
-        await tab.evaluate(() => { location.hash = '#/change'; }); await tab.waitForTimeout(50);
-        await tab.locator('.router button[data-k="cost"]').click();
-        if (!(await tab.locator('.rt-result').textContent()).includes('MOU')) note(where(), 'change router did not answer');
+        // Tools give the right answer.
+        await open('#/principal/review');
+        for (const [amt, want] of [['17,999', 'OEL and department'], ['18000', 'Two more'], ['31321', 'Two more'], ['31,322', 'Board']]) { await tab.fill('#amt', amt); if (!(await tab.locator('#amtOut').textContent()).includes(want)) note(where(), `budget check is wrong for ${amt}`); }
+        await open('#/staff/send'); await tab.fill('#em-send .em-p', 'Chess Club'); await tab.fill('#em-send .em-b', 'Union');
+        if (!(await tab.inputValue('#em-send .em-s')).includes('Chess Club')) note(where(), 'email subject did not fill in');
+        await tab.fill('#em-send .em-m', 'my own words'); await tab.fill('#em-send .em-p', 'Photo Club');
+        if ((await tab.inputValue('#em-send .em-m')) !== 'my own words') note(where(), 'email tool overwrote what the person typed');
+        await tab.locator('.tabs button').nth(4).click();
+        if (!(await tab.inputValue('#em-send .em-s')).startsWith('Inventory')) note(where(), 'email tabs did not switch');
+        await open('#/staff/supplies'); await tab.fill('#need', '2030-03-15'); await tab.locator('#need').dispatchEvent('change');
+        if (!(await tab.locator('#needOut').textContent()).includes('March 1')) note(where(), 'supply date is wrong');
+        await open('#/secretary/hours'); await tab.locator('.choose button').nth(1).click();
+        if (!(await tab.locator('.choose .answer').textContent()).includes('AWF')) note(where(), 'secretary answer did not appear');
+        await open('#/partner/myprograms'); await tab.locator('#pl-mine').selectOption({ index: 1 }); await tab.waitForTimeout(60);
+        if (!(await tab.locator('#plr-mine .prog').count())) note(where(), 'partner lookup showed no programs');
+        await open('#/principal/launch');
+        for (const box of await tab.locator('#cl-launch input[type=checkbox]').all()) if (!(await box.isChecked())) await box.check();
+        if (!(await tab.locator('#cl-launch .ck-result.ok').count())) note(where(), 'start checklist did not finish');
+        await tab.reload(); await tab.waitForTimeout(200);
+        if (!(await tab.locator('#cl-launch .ck-result.ok').count())) note(where(), 'start checklist did not remember the ticks');
+        await tab.locator('#cl-launch button', { hasText: 'Start over' }).click();
+        if (await tab.locator('#cl-launch input:checked').count()) note(where(), 'Start over did not clear the checklist');
+        await open('#/guidance/cancel'); await tab.locator('#g-cancel button', { hasText: 'Write the email' }).click();
+        if (!(await tab.locator('#g-cancel .em-m').inputValue()).length) note(where(), 'guidance email did not open');
         // Every tracker row must belong to at least one school, or it would never be shown.
         if (width === widths[0]) {
           const lost = await tab.evaluate(() => trackerRows().filter(r => !schoolsForRow(r).length).map(r => `${r['Program Name']} (${r['Location/schools']})`));
           lost.forEach(l => note('tracker-data.js', `program not matched to any school: ${l}. Add its spelling to SCHOOL_MATCH in app.js.`));
           // Privacy guard: names, decline reasons and exact budgets must never reach the public file.
           const leaked = await tab.evaluate(() => { const banned = ['VP', 'Program Lead', 'Staff Names', 'Changes/Decline Reason', 'Original Budget', 'Adjusted Budget', 'Final Budget', 'Vendor/ Principal in Charge']; return [...new Set((window.EXTENDED_DAY_TRACKER || []).flatMap(r => Object.keys(r).filter(k => banned.includes(k))))]; });
+          const mixed = await tab.evaluate(() => programsFor('Gerald R. Ford Academic Center').some(r => /blandford/i.test(r['School'])));
+          if (mixed) note('app.js', 'Blandford programs are showing under Gerald R. Ford');
           leaked.forEach(k => note('tracker-data.js', `contains a private column that must not be published: ${k}. Regenerate it with tools/update-tracker.mjs.`));
         }
       }
